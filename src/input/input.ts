@@ -32,6 +32,8 @@ export class Controls {
     window.addEventListener('keydown', (e) => {
       const action = KEYS[e.code];
       if (!action) return;
+      // Medzerník na tlačidle v menu má tlačidlo stlačiť, nie skákať.
+      if (e.target instanceof Element && e.target.closest('.screen button')) return;
       e.preventDefault();
       this.keys.add(action);
     });

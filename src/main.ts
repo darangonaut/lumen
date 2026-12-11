@@ -256,6 +256,8 @@ $('.victory-menu').addEventListener('click', () => toMenu());
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape' || e.code === 'KeyP') setPaused(!paused);
   else if ((e.code === 'Enter' || e.code === 'Space') && !done.hidden) {
+    // Tlačidlo vybrané klávesnicou (napr. „Znova“) sa stlačí samo.
+    if (e.target instanceof Element && e.target.closest('#done button')) return;
     // Medzerník je aj skok: len nové stlačenie a až chvíľu po zobrazení obrazovky.
     e.preventDefault();
     if (e.code === 'Space' && (e.repeat || performance.now() - doneShownAt < 500)) return;
