@@ -2,8 +2,11 @@
 export interface SaveData {
   /** Index najvyššieho odomknutého levelu. */
   unlocked: number;
-  /** Najviac nazbieraných svetlušiek a kryštálov podľa id levelu. */
-  best: Record<string, { fireflies: number; crystals: number }>;
+  /**
+   * Najviac nazbieraných svetlušiek a kryštálov a najmenej pádov podľa id levelu
+   * (pády chýbajú pri leveloch prejdených pred ich ukladaním).
+   */
+  best: Record<string, { fireflies: number; crystals: number; deaths?: number }>;
 }
 
 export const EMPTY_SAVE: SaveData = { unlocked: 0, best: {} };
@@ -17,7 +20,10 @@ export function parseSave(text: string | null): SaveData {
     if (raw.best && typeof raw.best === 'object') {
       for (const [id, v] of Object.entries(raw.best)) {
         if (v && typeof v.fireflies === 'number' && typeof v.crystals === 'number')
-          best[id] = { ...v };
+          best[id] =
+            typeof v.deaths === 'number'
+              ? { fireflies: v.fireflies, crystals: v.crystals, deaths: v.deaths }
+              : { fireflies: v.fireflies, crystals: v.crystals };
       }
     }
     return { unlocked, best };
@@ -26,13 +32,14 @@ export function parseSave(text: string | null): SaveData {
   }
 }
 
-/** Zapíše výsledok levelu: odomkne ďalší a ponechá lepšie skóre. */
+/** Zapíše výsledok levelu: odomkne ďalší a ponechá lepšie skóre (aj menej pádov). */
 export function recordLevel(
   save: SaveData,
   index: number,
   id: string,
   fireflies: number,
   crystals: number,
+  deaths = 0,
 ): SaveData {
   const prev = save.best[id];
   return {
@@ -42,6 +49,7 @@ export function recordLevel(
       [id]: {
         fireflies: Math.max(prev?.fireflies ?? 0, fireflies),
         crystals: Math.max(prev?.crystals ?? 0, crystals),
+        deaths: Math.min(prev?.deaths ?? deaths, deaths),
       },
     },
   };

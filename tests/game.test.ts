@@ -178,11 +178,21 @@ describe('uloženie', () => {
   it('odomkne ďalší level a drží najlepšie skóre', async () => {
     const { parseSave, recordLevel } = await import('@/game/save');
     let save = parseSave(null);
-    save = recordLevel(save, 0, 'a', 5, 1);
-    save = recordLevel(save, 0, 'a', 3, 0);
+    save = recordLevel(save, 0, 'a', 5, 1, 4);
+    save = recordLevel(save, 0, 'a', 3, 0, 2);
     expect(save.unlocked).toBe(1);
-    expect(save.best.a).toEqual({ fireflies: 5, crystals: 1 });
+    expect(save.best.a).toEqual({ fireflies: 5, crystals: 1, deaths: 2 });
     expect(parseSave(JSON.stringify(save))).toEqual(save);
+    // Starší záznam bez pádov sa načíta a prvý nový výsledok ho doplní.
+    const old = parseSave(
+      JSON.stringify({ unlocked: 1, best: { a: { fireflies: 2, crystals: 0 } } }),
+    );
+    expect(old.best.a).toEqual({ fireflies: 2, crystals: 0 });
+    expect(recordLevel(old, 0, 'a', 1, 0, 3).best.a).toEqual({
+      fireflies: 2,
+      crystals: 0,
+      deaths: 3,
+    });
     expect(parseSave('nezmysel').unlocked).toBe(0);
   });
 });

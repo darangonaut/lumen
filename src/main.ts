@@ -282,7 +282,7 @@ function waterDeath(): Key {
 
 function finishLevel(g: Game): void {
   const def = LEVELS[levelIndex]!;
-  writeSave(recordLevel(readSave(), levelIndex, def.id, g.fireflyCount, g.crystalCount));
+  writeSave(recordLevel(readSave(), levelIndex, def.id, g.fireflyCount, g.crystalCount, g.deaths));
   $('.done-level').textContent = levelName(levelIndex);
   $('.done-stats').textContent = t('stats', {
     f: g.fireflyCount,
@@ -314,6 +314,7 @@ function showVictory(bonus: boolean): void {
   let ft = 0;
   let c = 0;
   let ct = 0;
+  let d = 0;
   const counted = bonus ? LEVELS.slice(MAIN_LEVELS) : LEVELS.slice(0, MAIN_LEVELS);
   for (const def of counted) {
     const level = parseLevel(def);
@@ -321,8 +322,9 @@ function showVictory(bonus: boolean): void {
     ct += level.crystals.length;
     f += save.best[def.id]?.fireflies ?? 0;
     c += save.best[def.id]?.crystals ?? 0;
+    d += save.best[def.id]?.deaths ?? 0;
   }
-  $('.victory-stats').textContent = t('victoryStats', { f, ft, c, ct, d: game?.deaths ?? 0 });
+  $('.victory-stats').textContent = t('victoryStats', { f, ft, c, ct, d });
   $('.victory-title').textContent = t(bonus ? 'bonusTitle' : 'victoryTitle');
   $('.victory-story').textContent = t(bonus ? 'bonusStory' : 'victoryStory');
   $('.coming-soon').textContent = bonus
