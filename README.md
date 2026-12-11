@@ -85,12 +85,15 @@ Sound is synthesized with the Web Audio API — the game has no image or audio f
 - `src/game/levels.ts` — levels as ASCII maps; the legend is in `src/game/level.ts`.
 - `src/render/` — rendering: terrain, darkness with light cut-outs, parallax backgrounds, particles.
 - `src/ui/` — title scene and translations (`i18n.ts`).
-- `tests/` — logic tests and a bot that plays every level to prove it can be completed.
+- `tests/` — logic tests and a bot that runs right and jumps through every level. It checks geometry only:
+  that the bonfire can be reached. The bot refills the oil every frame, switches off shades, moths and
+  the echo, and may fall and respawn on the way, so it does not prove that a level can be finished on
+  the oil you actually have or without dying.
 
 ```bash
 npm install
 npm run dev          # development server
-npm test             # logic tests and level completion bot
+npm test             # logic tests and level traversal bot (geometry only)
 npm run deploy:pages # deploy to GitHub Pages
 ```
 
